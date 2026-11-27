@@ -3,6 +3,9 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<script>
+try { if (!localStorage.getItem('diri-path')) document.documentElement.classList.add('choose'); } catch (e) {}
+</script>
 <title>diri | Roblox Scripter</title>
 <meta name="description" content="diri, a Roblox Luau engineer building combat, UI and server systems. 65+ commissions shipped, 1.2M+ Robux earned for clients."/>
 <meta name="theme-color" content="#060708"/>
@@ -492,8 +495,103 @@ a.trusted-row:hover svg { color: var(--acc); transform: rotate(45deg); }
 .modal-bottom button:hover { border-color: var(--acc); color: var(--acc); }
 .modal-bottom button:disabled { opacity: 0.25; pointer-events: none; }
 
+.switch {
+  position: relative; display: grid; grid-template-columns: 1fr 1fr;
+  height: 42px; padding: 3px; border-radius: 999px;
+  border: 1px solid var(--line2); background: rgba(6,7,8,0.5);
+}
+.switch a {
+  position: relative; z-index: 1; display: grid; place-items: center;
+  padding: 0 16px; border-radius: 999px; color: var(--muted); white-space: nowrap;
+  transition: color 0.45s var(--ease);
+}
+.switch a:hover { color: var(--text); }
+.switch-knob {
+  position: absolute; top: 3px; bottom: 3px; left: 3px; width: calc(50% - 3px);
+  border-radius: 999px; background: var(--acc);
+  transition: transform 0.55s var(--ease);
+}
+.switch[data-on="vfx"] .switch-knob { transform: translateX(100%); }
+.switch[data-on="scripting"]:has([data-go="vfx"]:hover) .switch-knob { transform: translateX(7%); }
+.switch[data-on="scripting"] [data-go="scripting"], .switch[data-on="vfx"] [data-go="vfx"] { color: var(--acc-ink); }
+
+.curtain { position: fixed; inset: 0; z-index: 2000; background: var(--bg); pointer-events: none; animation: curtain-out 0.6s ease 0.05s both; }
+html.leaving .curtain { pointer-events: auto; animation: curtain-in 0.36s ease both; }
+@keyframes curtain-out { from { opacity: 1; } to { opacity: 0; } }
+@keyframes curtain-in { from { opacity: 0; } to { opacity: 1; } }
+
+.chooser {
+  position: fixed; inset: 0; z-index: 400; display: none;
+  overflow-y: auto; overscroll-behavior: contain; outline: none;
+  background: rgba(4,5,6,0.95);
+  transition: opacity 0.6s var(--ease), visibility 0.6s;
+}
+html.choose .chooser { display: block; }
+.chooser.out { opacity: 0; visibility: hidden; }
+.chooser-in {
+  min-height: 100%; width: min(1240px, 100%); margin: 0 auto;
+  display: flex; flex-direction: column; justify-content: center; gap: clamp(22px, 4vh, 44px);
+  padding: 32px var(--pad);
+  transition: transform 0.6s var(--ease);
+}
+.chooser.out .chooser-in { transform: translateY(-18px) scale(0.985); }
+.chooser-head .mono { color: var(--acc); }
+.chooser-title { margin-top: 18px; font-size: clamp(38px, 5.6vw, 96px); }
+.paths { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.path {
+  position: relative; isolation: isolate; overflow: hidden;
+  display: flex; flex-direction: column; justify-content: flex-end;
+  height: clamp(260px, 46vh, 500px); padding: clamp(20px, 2.4vw, 34px);
+  border: 1px solid var(--line2); border-radius: 20px; background: var(--bg2);
+  text-align: left; outline: none;
+  transition: border-color 0.4s, transform 0.7s var(--ease), opacity 0.35s;
+}
+.path:hover, .path:focus-visible { border-color: var(--acc); }
+.path-art { position: absolute; inset: 0; z-index: -1; overflow: hidden; }
+.path-art::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(11,13,14,0) 30%, rgba(11,13,14,0.95) 86%); }
+.path-art.is-code::after { background: linear-gradient(180deg, rgba(11,13,14,0) 16%, rgba(11,13,14,0.97) 58%); }
+.path-art video {
+  width: 100%; height: 100%; object-fit: cover;
+  filter: brightness(0.7) saturate(0.85); transform: scale(1.06);
+  transition: filter 0.6s, transform 1.2s var(--ease);
+}
+.path:hover .path-art video, .path:focus-visible .path-art video { filter: none; transform: scale(1); }
+.path-code {
+  display: block;
+  padding: clamp(20px, 2.4vw, 34px); font: 13px/1.85 var(--mono); color: #cdd5d0; white-space: pre;
+  opacity: 0.5; transform: translateY(8px); transition: opacity 0.5s, transform 1.2s var(--ease);
+}
+.path:hover .path-code, .path:focus-visible .path-code { opacity: 1; transform: none; }
+.path-code em { display: inline-block; width: 2.6em; font-style: normal; color: var(--dim); }
+.path-code .k { color: #ff7ab8; }
+.path-code .s { color: #b6f36b; }
+.path-code .n { color: #ffc66b; }
+.path-code .f { color: #6fd8ff; }
+.path-code .g { color: #f0f3ee; }
+.path-tag { display: flex; gap: 12px; color: var(--muted); }
+.path-tag b { color: var(--acc); font-weight: 500; }
+.path-name { display: block; margin-top: 14px; font-size: clamp(30px, 4.2vw, 52px); }
+.path-desc { display: block; margin-top: 12px; max-width: 360px; color: var(--muted); font-size: 15px; line-height: 1.55; }
+.path-go {
+  position: absolute; top: clamp(20px, 2.4vw, 34px); right: clamp(20px, 2.4vw, 34px);
+  width: 54px; height: 54px; border-radius: 50%; display: grid; place-items: center;
+  border: 1px solid var(--line2); background: rgba(6,7,8,0.55); color: var(--text);
+  transition: background 0.3s, border-color 0.3s, color 0.3s, transform 0.6s var(--ease);
+}
+.path-go svg { width: 16px; height: 16px; }
+.path:hover .path-go, .path:focus-visible .path-go { background: var(--acc); border-color: var(--acc); color: var(--acc-ink); transform: rotate(45deg); }
+.chooser-note { color: var(--dim); text-align: center; }
+.chooser.picked .path:not(.pick), .chooser.picked .chooser-head, .chooser.picked .chooser-note { opacity: 0; transition: opacity 0.3s; }
+.chooser.picked .pick { transform: scale(1.02); border-color: var(--acc); }
+html.choose .chooser-head { animation: rise 1s var(--ease) 0.1s backwards; }
+html.choose .path { animation: rise 1s var(--ease) 0.2s backwards; }
+html.choose .path + .path { animation-delay: 0.3s; }
+html.choose .chooser-note { animation: rise 1s var(--ease) 0.45s backwards; }
+@keyframes rise { from { opacity: 0; transform: translateY(34px); } }
+
 @media (max-width: 1100px) {
-  .nav-links { gap: 24px; }
+  .nav-links { gap: 20px; }
+  .switch a { padding: 0 12px; }
   .game-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .trusted-row { grid-template-columns: minmax(0, 1fr) 100px minmax(0, 1.4fr) 24px; }
   .trusted-row .tr-role { display: none; }
@@ -525,8 +623,29 @@ a.trusted-row:hover svg { color: var(--acc); transform: rotate(45deg); }
   .stage-hud .hud-hint span { display: none; }
   .modal-top h4 { font-size: 13px; }
 }
+@media (max-width: 760px) {
+  .paths { grid-template-columns: 1fr; gap: 12px; }
+  .path { height: clamp(176px, 27svh, 250px); }
+  .path-name { margin-top: 8px; font-size: clamp(26px, 8.4vw, 56px); }
+  .path-desc { margin-top: 6px; font-size: 14px; }
+  .path-code { font-size: 11px; line-height: 1.7; }
+  .path-go { width: 44px; height: 44px; }
+}
+@media (max-width: 600px) {
+  .nav { gap: 12px; }
+  .nav .btn { display: none; }
+  .switch { height: 40px; }
+  .switch a { padding: 0 12px; font-size: 10px; letter-spacing: 0.12em; }
+}
+@media (max-width: 359px) {
+  .logo b { display: none; }
+}
+@media (min-width: 901px) {
+  .chooser { background: rgba(4,5,6,0.88); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+}
 @media (prefers-reduced-motion: reduce) {
   .mq-track, .hud-hint svg, .avail i { animation: none; }
+  html.choose .chooser, html.choose .chooser * { animation: none; }
 }
 </style>
 </head>
@@ -537,6 +656,43 @@ a.trusted-row:hover svg { color: var(--acc); transform: rotate(45deg); }
 <div class="cursor" aria-hidden="true">
   <div class="cursor-ring" id="cursor-ring"><span id="cursor-label"></span></div>
   <div class="cursor-dot" id="cursor-dot"></div>
+</div>
+<div class="curtain" aria-hidden="true"></div>
+
+<div class="chooser" id="chooser" role="dialog" aria-modal="true" aria-labelledby="chooser-title" tabindex="-1">
+  <div class="chooser-in">
+    <div class="chooser-head">
+      <span class="mono">( Welcome )</span>
+      <h2 class="chooser-title disp" id="chooser-title"><span class="line"><span>What are you</span></span><span class="line"><span>here <em class="serif acc">for?</em></span></span></h2>
+    </div>
+    <div class="paths">
+      <button class="path" type="button" data-path="scripting" data-cursor="Enter">
+        <span class="path-art is-code" aria-hidden="true"><span class="path-code"><em>1</em><span class="k">local</span> <span class="g">Combat</span> = {}
+<em>2</em>
+<em>3</em><span class="k">function</span> <span class="g">Combat</span>.<span class="f">hit</span>(player, target)
+<em>4</em>    <span class="k">if not</span> <span class="g">Cooldowns</span>.<span class="f">consume</span>(player, <span class="s">"Hit"</span>, <span class="n">0.4</span>) <span class="k">then</span>
+<em>5</em>        <span class="k">return</span>
+<em>6</em>    <span class="k">end</span>
+<em>7</em>    target.<span class="g">Humanoid</span>:<span class="f">TakeDamage</span>(<span class="n">12</span>)
+<em>8</em>    <span class="g">Remotes</span>.<span class="g">Impact</span>:<span class="f">FireAllClients</span>(target)
+<em>9</em><span class="k">end</span>
+<em>10</em>
+<em>11</em><span class="k">return</span> <span class="g">Combat</span></span></span>
+        <span class="path-go" aria-hidden="true"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 11L11 3M4 3h7v7"/></svg></span>
+        <span class="path-tag mono"><b>01</b>Systems &amp; gameplay</span>
+        <span class="path-name disp">Scripting</span>
+        <span class="path-desc">Combat, UI and server systems in Luau, and the live games they run in.</span>
+      </button>
+      <a class="path" href="vfx/" data-path="vfx" data-cursor="Watch">
+        <span class="path-art" aria-hidden="true"><video muted loop playsinline preload="none" data-src="assets/vfx/preview.mp4"></video></span>
+        <span class="path-go" aria-hidden="true"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 11L11 3M4 3h7v7"/></svg></span>
+        <span class="path-tag mono"><b>02</b>Effects reel</span>
+        <span class="path-name disp">VFX</span>
+        <span class="path-desc">Particles, beams, auras and impact frames, all in one 2:33 reel.</span>
+      </a>
+    </div>
+    <p class="chooser-note mono">You can switch anytime from the top menu</p>
+  </div>
 </div>
 
 <div class="modal" id="modal" role="dialog" aria-modal="true" aria-label="Video player">
@@ -576,6 +732,11 @@ a.trusted-row:hover svg { color: var(--acc); transform: rotate(45deg); }
     <li><a class="roll" href="#contact"><span data-t="Contact">Contact</span></a></li>
   </ul>
   <div class="nav-end">
+    <div class="switch mono" data-on="scripting" role="group" aria-label="Portfolio">
+      <a href="./" data-go="scripting" aria-current="page">Scripting</a>
+      <a href="vfx/" data-go="vfx">VFX</a>
+      <i class="switch-knob" aria-hidden="true"></i>
+    </div>
     <a class="btn btn-acc magnetic" href="#contact">Hire me</a>
     <button class="menu-btn" id="menu-btn" aria-label="Menu" aria-expanded="false" aria-controls="mnav"><i></i><i></i></button>
   </div>
@@ -916,6 +1077,78 @@ addEventListener('scroll', () => {
   lastY = y;
 }, { passive: true });
 
+const savePath = path => { try { localStorage.setItem('diri-path', path); } catch (e) {} };
+function leaveTo(url) {
+  root.classList.add('leaving');
+  setTimeout(() => { location.href = url; }, 380);
+}
+document.querySelectorAll('[data-go]').forEach(a => {
+  a.addEventListener('click', e => {
+    if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    if (a.dataset.go === 'scripting') return;
+    savePath(a.dataset.go);
+    document.querySelectorAll('.switch').forEach(s => { s.dataset.on = a.dataset.go; });
+    leaveTo(a.href);
+  });
+});
+
+const chooser = document.getElementById('chooser');
+const preview = chooser.querySelector('video');
+const choosing = root.classList.contains('choose');
+function lockScroll(lock) {
+  if (lenis) lock ? lenis.stop() : lenis.start();
+  else document.body.style.overflow = lock ? 'hidden' : '';
+}
+function closeChooser() {
+  if (chooser.classList.contains('out')) return;
+  chooser.classList.add('out');
+  lockScroll(false);
+  playIntro();
+  setTimeout(() => {
+    root.classList.remove('choose');
+    preview.pause();
+  }, 650);
+}
+if (choosing) {
+  lockScroll(true);
+  preview.src = preview.dataset.src;
+  preview.play().catch(() => {});
+  chooser.focus({ preventScroll: true });
+}
+chooser.addEventListener('click', e => {
+  const pick = e.target.closest('.path');
+  if (!pick || chooser.classList.contains('picked')) return;
+  e.preventDefault();
+  savePath(pick.dataset.path);
+  if (pick.dataset.path === 'vfx') {
+    chooser.classList.add('picked');
+    pick.classList.add('pick');
+    leaveTo(pick.href);
+  } else {
+    closeChooser();
+  }
+});
+chooser.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    savePath('scripting');
+    closeChooser();
+  } else if (e.key === 'Tab') {
+    const items = [...chooser.querySelectorAll('.path')];
+    const i = items.indexOf(document.activeElement);
+    e.preventDefault();
+    items[(i + (e.shiftKey ? items.length - 1 : 1)) % items.length].focus();
+  }
+});
+addEventListener('pageshow', e => {
+  if (!e.persisted) return;
+  root.classList.remove('leaving');
+  document.querySelectorAll('.switch').forEach(s => { s.dataset.on = 'scripting'; });
+  chooser.classList.remove('picked');
+  chooser.querySelectorAll('.pick').forEach(p => p.classList.remove('pick'));
+  if (root.classList.contains('choose') && !chooser.classList.contains('out')) preview.play().catch(() => {});
+});
+
 const cursorLabel = document.getElementById('cursor-label');
 let externalLabel = null, hoverLabel = null, hoverLink = false;
 function paintCursor() {
@@ -1243,13 +1476,19 @@ edPos.textContent = `Ln ${codeLines.length}`;
 
 const skills = document.getElementById('skills');
 
+function playIntro() {
+  if (!hasGsap) return;
+  const ease = 'expo.out';
+  gsap.from('.hero-title .line > span', { yPercent: 115, duration: 1.3, ease, stagger: 0.1, delay: 0.1 });
+  gsap.from('.hero-meta > *, .hero-sub, .hero-ctas, .stage-hud > *', { y: 22, opacity: 0, duration: 1.1, ease, stagger: 0.06, delay: 0.45 });
+  gsap.from('.nav', { opacity: 0, duration: 1.2, ease: 'power2.out', delay: 0.2 });
+}
+
 if (hasGsap) {
   gsap.registerPlugin(ScrollTrigger);
   const ease = 'expo.out';
 
-  gsap.from('.hero-title .line > span', { yPercent: 115, duration: 1.3, ease, stagger: 0.1, delay: 0.1 });
-  gsap.from('.hero-meta > *, .hero-sub, .hero-ctas, .stage-hud > *', { y: 22, opacity: 0, duration: 1.1, ease, stagger: 0.06, delay: 0.45 });
-  gsap.from('.nav', { opacity: 0, duration: 1.2, ease: 'power2.out', delay: 0.2 });
+  if (!choosing) playIntro();
 
   gsap.utils.toArray('.sec .h2, .mega').forEach(h => {
     gsap.from(h.querySelectorAll('.line > span'), {
