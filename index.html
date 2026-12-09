@@ -341,27 +341,29 @@ html.menu-open .mnav a:nth-child(6) { transition-delay: 0.2s; }
 a.trusted-row:hover .tr-name { transform: translateX(10px); color: var(--acc); }
 a.trusted-row:hover svg { color: var(--acc); transform: rotate(45deg); }
 
-.clip-showcase {
-  width: min(100%, 1040px);
-  margin: clamp(64px, 8vw, 108px) auto 0;
+.clip-showcase { margin-top: clamp(64px, 8vw, 108px); }
+.clip-showcase-head, .clip-viewer-head {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 12px; margin-bottom: 12px;
 }
-.clip-showcase h3 { margin-bottom: 14px; color: var(--acc); }
+.clip-showcase-head h3, .clip-viewer-head h2 { color: var(--acc); }
+.clip-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(6px, 1.2vw, 18px); }
 .clip-preview, .clip-viewer video {
   display: block; width: 100%; aspect-ratio: 16 / 9;
   background: #000; border: 1px solid var(--line2);
-  border-radius: clamp(12px, 2vw, 20px);
+  border-radius: clamp(8px, 1.35vw, 20px);
 }
 .clip-preview { position: relative; overflow: hidden; padding: 0; }
 .clip-preview video { display: block; width: 100%; height: 100%; object-fit: contain; }
 .clip-expand {
-  position: absolute; right: 12px; bottom: 12px;
-  display: grid; place-items: center; width: 44px; height: 44px;
+  position: absolute; right: clamp(4px, 0.8vw, 12px); bottom: clamp(4px, 0.8vw, 12px);
+  display: grid; place-items: center; width: clamp(22px, 3vw, 44px); aspect-ratio: 1;
   border-radius: 50%; border: 1px solid var(--line2); background: rgba(6,7,8,0.88);
   transition: color 0.3s, background 0.3s;
 }
-.clip-expand svg, .clip-viewer-close svg { width: 16px; height: 16px; }
+.clip-expand svg { width: clamp(10px, 1.1vw, 16px); }
 .clip-preview:hover .clip-expand, .clip-preview:focus-visible .clip-expand { color: var(--acc-ink); background: var(--acc); }
-.clip-controls { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; }
+.clip-controls { display: flex; justify-content: flex-end; margin-top: 12px; }
 .clip-controls .round, .clip-viewer .clip-viewer-close { width: 44px; height: 44px; }
 .clip-nav { display: flex; align-items: center; gap: clamp(8px, 2vw, 16px); }
 .clip-count { color: var(--muted); font-variant-numeric: tabular-nums; }
@@ -378,9 +380,6 @@ a.trusted-row:hover svg { color: var(--acc); transform: rotate(45deg); }
   border: 0; background: var(--bg); color: var(--text);
 }
 .clip-viewer::backdrop { background: rgba(4,5,6,0.92); backdrop-filter: blur(10px); }
-.clip-viewer-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
-.clip-viewer-head h2 { color: var(--acc); }
-.clip-viewer .clip-controls { justify-content: flex-end; }
 html:has(.clip-viewer[open]) { overflow: hidden; }
 
 .work-side { display: flex; flex-direction: column; align-items: flex-end; gap: 20px; }
@@ -530,7 +529,7 @@ html:has(.clip-viewer[open]) { overflow: hidden; }
 .modal-close { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--line2); display: grid; place-items: center; transition: border-color 0.3s, color 0.3s; }
 .modal-close:hover { border-color: var(--live); color: var(--live); }
 .modal-frame { position: relative; aspect-ratio: 16 / 9; border-radius: 18px; overflow: hidden; background: #000; border: 1px solid var(--line2); }
-.modal-frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.modal-frame iframe, .modal-frame video { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 .modal-bottom { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding-top: 14px; color: var(--muted); }
 .modal-bottom div { display: flex; gap: 8px; }
 .modal-bottom button { height: 38px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--line2); transition: border-color 0.3s, color 0.3s; }
@@ -748,7 +747,8 @@ html.choose .chooser-note { animation: rise 1s var(--ease) 0.45s backwards; }
       </button>
     </div>
     <div class="modal-frame">
-      <iframe id="modal-iframe" src="" title="Video player" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>
+      <iframe id="modal-iframe" hidden title="Video player" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>
+      <video id="modal-video" hidden controls playsinline preload="none"></video>
     </div>
     <div class="modal-bottom">
       <span class="mono" id="modal-counter"></span>
@@ -929,20 +929,29 @@ html.choose .chooser-note { animation: rise 1s var(--ease) 0.45s backwards; }
     </a>
   </div>
   <section class="clip-showcase" id="gameplay-clips" aria-labelledby="clips-title">
-    <h3 class="mono" id="clips-title">Gameplay clips</h3>
-    <button class="clip-preview" id="clip-open" type="button" aria-label="Open gameplay clip in larger player" aria-haspopup="dialog">
-      <video muted playsinline preload="none" poster="assets/showcase/clip-1.webp" aria-hidden="true"></video>
-      <span class="clip-expand" aria-hidden="true">
-        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 2H2v4m8-4h4v4M2 10v4h4m8-4v4h-4"/></svg>
-      </span>
-    </button>
-    <div class="clip-controls">
+    <div class="clip-showcase-head">
+      <h3 class="mono" id="clips-title">Gameplay clips</h3>
       <button class="clip-toggle mono" id="clip-toggle" type="button">Play</button>
-      <div class="clip-nav">
-        <button class="round" type="button" data-clip-step="-1" aria-label="Previous clip"><svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M14 8H2M7 3L2 8l5 5"/></svg></button>
-        <span class="clip-count mono">01 / 03</span>
-        <button class="round" type="button" data-clip-step="1" aria-label="Next clip"><svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 8h12M9 3l5 5-5 5"/></svg></button>
-      </div>
+    </div>
+    <div class="clip-grid">
+      <button class="clip-preview" type="button" aria-label="Open gameplay clip 1" aria-haspopup="dialog">
+        <video muted loop playsinline preload="none" data-src="assets/showcase/clip-1.mp4" poster="assets/showcase/clip-1.webp" aria-hidden="true"></video>
+        <span class="clip-expand" aria-hidden="true">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 2H2v4m8-4h4v4M2 10v4h4m8-4v4h-4"/></svg>
+        </span>
+      </button>
+      <button class="clip-preview" type="button" aria-label="Open gameplay clip 2" aria-haspopup="dialog">
+        <video muted loop playsinline preload="none" data-src="assets/showcase/clip-2.mp4" poster="assets/showcase/clip-2.webp" aria-hidden="true"></video>
+        <span class="clip-expand" aria-hidden="true">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 2H2v4m8-4h4v4M2 10v4h4m8-4v4h-4"/></svg>
+        </span>
+      </button>
+      <button class="clip-preview" type="button" aria-label="Open gameplay clip 3" aria-haspopup="dialog">
+        <video muted loop playsinline preload="none" data-src="assets/showcase/clip-3.mp4" poster="assets/showcase/clip-3.webp" aria-hidden="true"></video>
+        <span class="clip-expand" aria-hidden="true">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 2H2v4m8-4h4v4M2 10v4h4m8-4v4h-4"/></svg>
+        </span>
+      </button>
     </div>
   </section>
 </section>
@@ -1050,8 +1059,8 @@ html.choose .chooser-note { animation: rise 1s var(--ease) 0.45s backwards; }
 <script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js"></script>
 <script>
 const WORK = [
-  { id: 'bx7GJ5NdkXM', tag: 'Movement system', title: 'Advanced Dynamic Movement System' },
-  { id: '2LKIZJWBM14', tag: 'Combat system', title: 'Advanced Battlegrounds Combat System' },
+  { video: 'assets/showcase/dynamic-movement.mp4', thumb: 'assets/showcase/dynamic-movement.webp', tag: 'Movement system', title: 'Advanced Dynamic Movement System' },
+  { video: 'assets/showcase/battlegrounds-combat.mp4', thumb: 'assets/showcase/battlegrounds-combat.webp', tag: 'Combat system', title: 'Advanced Battlegrounds Combat System' },
   { id: '3Be1b9p573A', tag: 'Bow & arrow system', title: 'Bow & Arrow System' },
   { id: 'kYAE457BjvA', tag: 'Drag system', title: 'Drag and Drop System' },
   { url: 'https://www.roblox.com/games/120686885017982/1-Jump-Squishy-Slime-Crush', thumb: 'assets/games/squishy-slime-crush.jpg', tag: 'Live game · Simulator', title: '+1 Jump Squishy Slime Crush' },
@@ -1278,75 +1287,69 @@ if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
 {
   const showcase = document.getElementById('gameplay-clips');
   const viewer = document.getElementById('clip-viewer');
-  const openButton = document.getElementById('clip-open');
   const toggleButton = document.getElementById('clip-toggle');
-  const preview = openButton.querySelector('video');
+  const openButtons = [...showcase.querySelectorAll('.clip-preview')];
+  const previews = openButtons.map(button => button.querySelector('video'));
   const player = viewer.querySelector('video');
-  const counters = document.querySelectorAll('.clip-count');
-  const clips = ['clip-1', 'clip-2', 'clip-3'].map(name => `assets/showcase/${name}`);
+  const counter = viewer.querySelector('.clip-count');
   let index = 0;
   let inView = false;
   let autoplay = !reduceMotion;
 
-  function loadClip(video) {
-    const source = `${clips[index]}.mp4`;
-    if (video.getAttribute('src') === source) return;
-    video.poster = `${clips[index]}.webp`;
-    video.src = source;
+  function syncPreviews() {
+    toggleButton.textContent = autoplay ? 'Pause' : 'Play';
+    const shouldPlay = autoplay && inView && !viewer.open && !document.hidden;
+    previews.forEach(preview => {
+      if (!shouldPlay) {
+        preview.pause();
+        return;
+      }
+      if (!preview.hasAttribute('src')) preview.src = preview.dataset.src;
+      preview.play().catch(error => {
+        if (error.name === 'NotAllowedError' && autoplay) {
+          autoplay = false;
+          syncPreviews();
+        }
+      });
+    });
   }
 
-  function syncPreview() {
-    toggleButton.textContent = autoplay ? 'Pause' : 'Play';
-    if (!autoplay || !inView || viewer.open || document.hidden) {
-      preview.pause();
-      return;
+  function playClip(nextIndex, startTime = 0) {
+    index = nextIndex;
+    const preview = previews[index];
+    if (player.getAttribute('src') !== preview.dataset.src) {
+      player.poster = preview.poster;
+      player.src = preview.dataset.src;
     }
-    loadClip(preview);
-    preview.play().catch(error => {
-      if (error.name !== 'AbortError') {
-        autoplay = false;
-        syncPreview();
-      }
-    });
+    counter.textContent = `${pad(index + 1)} / ${pad(previews.length)}`;
+    player.currentTime = startTime;
+    player.play().catch(() => {});
   }
 
   function changeClip(direction) {
-    index = (index + direction + clips.length) % clips.length;
-    counters.forEach(counter => {
-      counter.textContent = `${pad(index + 1)} / ${pad(clips.length)}`;
-    });
-    if (viewer.open) {
-      loadClip(player);
-      player.play().catch(() => {});
-    } else {
-      loadClip(preview);
-      syncPreview();
-    }
+    playClip((index + direction + previews.length) % previews.length);
   }
 
   new IntersectionObserver(([entry]) => {
     inView = entry.isIntersecting && entry.intersectionRatio >= 0.25;
-    syncPreview();
-  }, { threshold: 0.25 }).observe(openButton);
-  document.addEventListener('visibilitychange', syncPreview);
+    syncPreviews();
+  }, { threshold: 0.25 }).observe(showcase.querySelector('.clip-grid'));
+  document.addEventListener('visibilitychange', syncPreviews);
   toggleButton.addEventListener('click', () => {
     autoplay = !autoplay;
-    syncPreview();
-  });
-  preview.addEventListener('ended', () => {
-    if (autoplay && !viewer.open) changeClip(1);
+    syncPreviews();
   });
   player.addEventListener('ended', () => {
     if (viewer.open) changeClip(1);
   });
 
-  openButton.addEventListener('click', () => {
-    viewer.showModal();
-    lenis?.stop();
-    syncPreview();
-    loadClip(player);
-    player.currentTime = preview.currentTime;
-    player.play().catch(() => {});
+  openButtons.forEach((button, clipIndex) => {
+    button.addEventListener('click', () => {
+      viewer.showModal();
+      lenis?.stop();
+      syncPreviews();
+      playClip(clipIndex, previews[clipIndex].currentTime);
+    });
   });
   viewer.querySelector('.clip-viewer-close').addEventListener('click', () => viewer.close());
   viewer.addEventListener('click', event => {
@@ -1357,23 +1360,19 @@ if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
   });
   viewer.addEventListener('close', () => {
     player.pause();
-    loadClip(preview);
-    preview.currentTime = player.currentTime;
     lenis?.start();
-    syncPreview();
+    syncPreviews();
   });
 
-  [showcase, viewer].forEach(region => {
-    region.querySelectorAll('[data-clip-step]').forEach(button => {
-      button.addEventListener('click', () => changeClip(Number(button.dataset.clipStep)));
-    });
-    region.addEventListener('keydown', event => {
-      if (event.target === player || event.altKey || event.ctrlKey || event.metaKey) return;
-      if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
-        event.preventDefault();
-        changeClip(event.key === 'ArrowLeft' ? -1 : 1);
-      }
-    });
+  viewer.querySelectorAll('[data-clip-step]').forEach(button => {
+    button.addEventListener('click', () => changeClip(Number(button.dataset.clipStep)));
+  });
+  viewer.addEventListener('keydown', event => {
+    if (event.target === player || event.altKey || event.ctrlKey || event.metaKey) return;
+    if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+      event.preventDefault();
+      changeClip(event.key === 'ArrowLeft' ? -1 : 1);
+    }
   });
 }
 
@@ -1388,11 +1387,11 @@ function workCard(w, i) {
     a.href = w.url; a.target = '_blank'; a.rel = 'noopener';
     a.dataset.cursor = 'Open';
   } else {
-    a.href = `https://youtu.be/${w.id}`;
+    a.href = w.video || `https://youtu.be/${w.id}`;
     a.dataset.video = i;
     a.dataset.cursor = 'Play';
   }
-  const thumb = w.url ? w.thumb : `https://img.youtube.com/vi/${w.id}/maxresdefault.jpg`;
+  const thumb = w.thumb || `https://img.youtube.com/vi/${w.id}/maxresdefault.jpg`;
   a.innerHTML = `
     <div class="wcard-media">
       <img src="${thumb}" alt="" draggable="false"/>
@@ -1552,14 +1551,33 @@ carousel.addEventListener('error', e => {
 
 const modal = document.getElementById('modal');
 const iframe = document.getElementById('modal-iframe');
+const workVideo = document.getElementById('modal-video');
 const mPrev = document.getElementById('modal-prev');
 const mNext = document.getElementById('modal-next');
-const videoIdx = WORK.map((w, i) => w.id ? i : -1).filter(i => i >= 0);
+const videoIdx = WORK.map((w, i) => (w.id || w.video) ? i : -1).filter(i => i >= 0);
 let current = 0;
+function clearWorkVideo() {
+  if (workVideo.hidden) return;
+  workVideo.hidden = true;
+  workVideo.removeAttribute('src');
+  workVideo.load();
+}
 function loadVideo(i) {
   const w = WORK[i];
   current = i;
-  iframe.src = `https://www.youtube.com/embed/${w.id}?autoplay=1&rel=0&modestbranding=1`;
+  if (w.video) {
+    iframe.hidden = true;
+    iframe.removeAttribute('src');
+    workVideo.hidden = false;
+    workVideo.poster = w.thumb;
+    workVideo.setAttribute('aria-label', w.title);
+    workVideo.src = w.video;
+    workVideo.play().catch(() => {});
+  } else {
+    clearWorkVideo();
+    iframe.hidden = false;
+    iframe.src = `https://www.youtube.com/embed/${w.id}?autoplay=1&rel=0&modestbranding=1`;
+  }
   document.getElementById('modal-tag').textContent = w.tag;
   document.getElementById('modal-title').textContent = w.title;
   const p = videoIdx.indexOf(i);
@@ -1575,8 +1593,14 @@ function openModal(i) {
 function closeModal() {
   if (!modal.classList.contains('open')) return;
   modal.classList.remove('open');
+  workVideo.pause();
   if (lenis) lenis.start(); else document.body.style.overflow = '';
-  setTimeout(() => { if (!modal.classList.contains('open')) iframe.src = ''; }, 450);
+  setTimeout(() => {
+    if (modal.classList.contains('open')) return;
+    clearWorkVideo();
+    iframe.hidden = true;
+    iframe.removeAttribute('src');
+  }, 450);
 }
 const step = dir => {
   const p = videoIdx.indexOf(current) + dir;
@@ -1600,6 +1624,7 @@ mNext.addEventListener('click', () => step(1));
 addEventListener('keydown', e => {
   if (!modal.classList.contains('open')) return;
   if (e.key === 'Escape') closeModal();
+  if (e.target === workVideo) return;
   if (e.key === 'ArrowLeft') step(-1);
   if (e.key === 'ArrowRight') step(1);
 });
