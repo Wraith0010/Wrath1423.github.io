@@ -1325,6 +1325,7 @@ function repeatCarouselCards(track, originals) {
   track.classList.toggle('carousel', mobile.matches);
   const clipCarousel = loopCarousel(track, openButtons[0], {
     enabled: () => mobile.matches,
+    autoScrollSpeed: 18,
     canAutoScroll: () => autoplay && !viewer.open && !document.hidden,
   });
   mobile.addEventListener('change', () => {
@@ -1476,8 +1477,11 @@ carousel.addEventListener('error', e => {
   if (img.tagName === 'IMG' && img.src.includes('maxresdefault')) img.src = img.src.replace('maxresdefault', 'hqdefault');
 }, true);
 
-function loopCarousel(track, firstCard, { enabled = () => true, canAutoScroll = () => true } = {}) {
-  const SPEED = 36;
+function loopCarousel(track, firstCard, {
+  enabled = () => true,
+  autoScrollSpeed = 36,
+  canAutoScroll = () => true,
+} = {}) {
   let frame = 0;
   let setW = 0, pos = 0, expected = 0, hold = 0, fling = 0, lastT = 0, lastUser = 0;
   let glide = null, drag = null, dragged = false, hovering = false, touching = false, inView = false;
@@ -1530,7 +1534,7 @@ function loopCarousel(track, firstCard, { enabled = () => true, canAutoScroll = 
         hold = now + 1800;
         move = true;
       } else if (!reduceMotion && !hovering && now > hold && canAutoScroll()) {
-        pos += SPEED * dt;
+        pos += autoScrollSpeed * dt;
         move = true;
       }
       if (now - lastUser > 400 && wrap()) move = true;
