@@ -348,6 +348,9 @@ a.trusted-row:hover svg { color: var(--acc); transform: rotate(45deg); }
 }
 .clip-showcase-head h3, .clip-viewer-head h2 { color: var(--acc); }
 .clip-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(6px, 1.2vw, 18px); }
+.clip-grid:not(.carousel) > [aria-hidden="true"] { display: none; }
+.clip-showcase-controls { display: flex; align-items: center; gap: 6px; }
+.clip-scroll { display: none; gap: 6px; }
 .clip-preview, .clip-viewer video {
   display: block; width: 100%; aspect-ratio: 16 / 9;
   background: #000; border: 1px solid var(--line2);
@@ -364,7 +367,7 @@ a.trusted-row:hover svg { color: var(--acc); transform: rotate(45deg); }
 .clip-expand svg { width: clamp(10px, 1.1vw, 16px); }
 .clip-preview:hover .clip-expand, .clip-preview:focus-visible .clip-expand { color: var(--acc-ink); background: var(--acc); }
 .clip-controls { display: flex; justify-content: flex-end; margin-top: 12px; }
-.clip-controls .round, .clip-viewer .clip-viewer-close { width: 44px; height: 44px; }
+.clip-controls .round, .clip-scroll .round, .clip-viewer .clip-viewer-close { width: 44px; height: 44px; }
 .clip-nav { display: flex; align-items: center; gap: clamp(8px, 2vw, 16px); }
 .clip-count { color: var(--muted); font-variant-numeric: tabular-nums; }
 .clip-toggle {
@@ -650,7 +653,8 @@ html.choose .chooser-note { animation: rise 1s var(--ease) 0.45s backwards; }
   .skills { grid-template-columns: 1fr; }
   .work-side { align-items: flex-start; }
   .work-side .title-side { text-align: left; }
-  .wcard { width: 78vw; }
+  .wcard, .clip-grid.carousel .clip-preview { flex: none; width: 78vw; }
+  .clip-scroll { display: flex; }
   .carousel { gap: 14px; -webkit-mask-image: none; mask-image: none; }
   .step { grid-template-columns: 52px minmax(0, 1fr) 24px; padding-inline: 4px; }
   .step p { grid-column: 2 / 3; }
@@ -931,9 +935,15 @@ html.choose .chooser-note { animation: rise 1s var(--ease) 0.45s backwards; }
   <section class="clip-showcase" id="gameplay-clips" aria-labelledby="clips-title">
     <div class="clip-showcase-head">
       <h3 class="mono" id="clips-title">Gameplay clips</h3>
-      <button class="clip-toggle mono" id="clip-toggle" type="button">Play</button>
+      <div class="clip-showcase-controls">
+        <button class="clip-toggle mono" id="clip-toggle" type="button">Play</button>
+        <div class="clip-scroll">
+          <button class="round" id="clip-scroll-prev" type="button" aria-label="Scroll to previous clip" aria-controls="clip-track"><svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M14 8H2M7 3L2 8l5 5"/></svg></button>
+          <button class="round" id="clip-scroll-next" type="button" aria-label="Scroll to next clip" aria-controls="clip-track"><svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 8h12M9 3l5 5-5 5"/></svg></button>
+        </div>
+      </div>
     </div>
-    <div class="clip-grid">
+    <div class="clip-grid" id="clip-track">
       <button class="clip-preview" type="button" aria-label="Open gameplay clip 1" aria-haspopup="dialog">
         <video muted loop playsinline preload="none" data-src="assets/showcase/clip-1.mp4" poster="assets/showcase/clip-1.webp" aria-hidden="true"></video>
         <span class="clip-expand" aria-hidden="true">
@@ -1284,27 +1294,67 @@ if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
   });
 }
 
+function repeatCarouselCards(track, originals) {
+  return [0, 1, 2].flatMap(copy => originals.map(original => {
+    const card = copy === 1 ? original : original.cloneNode(true);
+    if (copy !== 1) {
+      card.setAttribute('aria-hidden', 'true');
+      card.tabIndex = -1;
+    }
+    track.appendChild(card);
+    return card;
+  }));
+}
+
 {
   const showcase = document.getElementById('gameplay-clips');
+  const track = document.getElementById('clip-track');
   const viewer = document.getElementById('clip-viewer');
   const toggleButton = document.getElementById('clip-toggle');
-  const openButtons = [...showcase.querySelectorAll('.clip-preview')];
+  const openButtons = [...track.querySelectorAll('.clip-preview')];
   const previews = openButtons.map(button => button.querySelector('video'));
+  const carouselButtons = repeatCarouselCards(track, openButtons);
+  const carouselPreviews = carouselButtons.map(button => button.querySelector('video'));
   const player = viewer.querySelector('video');
   const counter = viewer.querySelector('.clip-count');
+  const mobile = matchMedia('(max-width: 900px)');
+  const visible = new Set();
   let index = 0;
-  let inView = false;
   let autoplay = !reduceMotion;
+
+  track.classList.toggle('carousel', mobile.matches);
+  const clipCarousel = loopCarousel(track, openButtons[0], {
+    enabled: () => mobile.matches,
+    canAutoScroll: () => autoplay && !viewer.open && !document.hidden,
+  });
+  mobile.addEventListener('change', () => {
+    track.classList.toggle('carousel', mobile.matches);
+    clipCarousel.measure();
+    syncPreviews();
+  });
+  showcase.querySelector('#clip-scroll-prev').addEventListener('click', () => clipCarousel.glideBy(-1));
+  showcase.querySelector('#clip-scroll-next').addEventListener('click', () => clipCarousel.glideBy(1));
 
   function syncPreviews() {
     toggleButton.textContent = autoplay ? 'Pause' : 'Play';
-    const shouldPlay = autoplay && inView && !viewer.open && !document.hidden;
-    previews.forEach(preview => {
-      if (!shouldPlay) {
-        preview.pause();
+    const shouldPlay = autoplay && !viewer.open && !document.hidden;
+    const toPlay = [];
+    carouselPreviews.forEach(preview => {
+      const isCopy = preview.parentElement.getAttribute('aria-hidden') === 'true';
+      const onScreen = visible.has(preview) && (mobile.matches || !isCopy);
+      if (shouldPlay && onScreen) {
+        toPlay.push(preview);
         return;
       }
+      preview.pause();
+      if (!onScreen && (mobile.matches || isCopy) && preview.hasAttribute('src')) {
+        preview.removeAttribute('src');
+        preview.load();
+      }
+    });
+    toPlay.forEach(preview => {
       if (!preview.hasAttribute('src')) preview.src = preview.dataset.src;
+      if (!preview.paused) return;
       preview.play().catch(error => {
         if (error.name === 'NotAllowedError' && autoplay) {
           autoplay = false;
@@ -1330,10 +1380,14 @@ if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
     playClip((index + direction + previews.length) % previews.length);
   }
 
-  new IntersectionObserver(([entry]) => {
-    inView = entry.isIntersecting && entry.intersectionRatio >= 0.25;
+  const previewObserver = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting && entry.intersectionRatio >= 0.25) visible.add(entry.target);
+      else visible.delete(entry.target);
+    });
     syncPreviews();
-  }, { threshold: 0.25 }).observe(showcase.querySelector('.clip-grid'));
+  }, { threshold: 0.25 });
+  carouselPreviews.forEach(preview => previewObserver.observe(preview));
   document.addEventListener('visibilitychange', syncPreviews);
   toggleButton.addEventListener('click', () => {
     autoplay = !autoplay;
@@ -1343,12 +1397,12 @@ if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
     if (viewer.open) changeClip(1);
   });
 
-  openButtons.forEach((button, clipIndex) => {
+  carouselButtons.forEach((button, slot) => {
     button.addEventListener('click', () => {
       viewer.showModal();
       lenis?.stop();
       syncPreviews();
-      playClip(clipIndex, previews[clipIndex].currentTime);
+      playClip(slot % previews.length, carouselPreviews[slot].currentTime);
     });
   });
   viewer.querySelector('.clip-viewer-close').addEventListener('click', () => viewer.close());
@@ -1416,22 +1470,19 @@ function ctaCard() {
   return a;
 }
 const cards = WORK.map(workCard).concat(ctaCard());
-[0, 1, 2].forEach(copy => cards.forEach(card => {
-  const node = copy === 1 ? card : card.cloneNode(true);
-  if (copy !== 1) { node.setAttribute('aria-hidden', 'true'); node.tabIndex = -1; }
-  carousel.appendChild(node);
-}));
+repeatCarouselCards(carousel, cards);
 carousel.addEventListener('error', e => {
   const img = e.target;
   if (img.tagName === 'IMG' && img.src.includes('maxresdefault')) img.src = img.src.replace('maxresdefault', 'hqdefault');
 }, true);
 
-(function () {
+function loopCarousel(track, firstCard, { enabled = () => true, canAutoScroll = () => true } = {}) {
   const SPEED = 36;
+  let frame = 0;
   let setW = 0, pos = 0, expected = 0, hold = 0, fling = 0, lastT = 0, lastUser = 0;
   let glide = null, drag = null, dragged = false, hovering = false, touching = false, inView = false;
 
-  const sync = () => { carousel.scrollLeft = pos; expected = carousel.scrollLeft; };
+  const sync = () => { track.scrollLeft = pos; expected = track.scrollLeft; };
   const shift = d => {
     pos += d;
     if (drag) drag.pos += d;
@@ -1442,13 +1493,23 @@ carousel.addEventListener('error', e => {
     if (pos > setW * 1.5) { shift(-setW); return true; }
     return false;
   };
-  const step = () => cards[0].getBoundingClientRect().width + (parseFloat(getComputedStyle(carousel).columnGap) || 20);
+  const step = () => firstCard.getBoundingClientRect().width + (parseFloat(getComputedStyle(track).columnGap) || 20);
 
   function measure() {
+    if (!enabled()) {
+      if (frame) cancelAnimationFrame(frame);
+      frame = setW = pos = hold = fling = lastT = lastUser = 0;
+      glide = drag = null;
+      dragged = hovering = touching = false;
+      track.classList.remove('dragging');
+      sync();
+      return;
+    }
     const old = setW;
-    setW = carousel.scrollWidth / 3;
+    setW = firstCard.getBoundingClientRect().left - track.firstElementChild.getBoundingClientRect().left;
     pos = old ? setW + ((pos - old) / old) * setW : setW;
     sync();
+    if (!frame) frame = requestAnimationFrame(tick);
   }
 
   function tick(t) {
@@ -1468,27 +1529,27 @@ carousel.addEventListener('error', e => {
         fling *= Math.pow(0.02, dt);
         hold = now + 1800;
         move = true;
-      } else if (!reduceMotion && !hovering && now > hold) {
+      } else if (!reduceMotion && !hovering && now > hold && canAutoScroll()) {
         pos += SPEED * dt;
         move = true;
       }
       if (now - lastUser > 400 && wrap()) move = true;
       if (move) sync();
     }
-    requestAnimationFrame(tick);
+    frame = requestAnimationFrame(tick);
   }
 
-  carousel.addEventListener('scroll', () => {
-    if (Math.abs(carousel.scrollLeft - expected) < 1.5) return;
-    pos = expected = carousel.scrollLeft;
+  track.addEventListener('scroll', () => {
+    if (!setW || Math.abs(track.scrollLeft - expected) < 1.5) return;
+    pos = expected = track.scrollLeft;
     lastUser = performance.now();
     hold = lastUser + 2200;
     fling = 0;
     glide = null;
   }, { passive: true });
 
-  carousel.addEventListener('pointerdown', e => {
-    if (e.pointerType !== 'mouse' || e.button !== 0) return;
+  track.addEventListener('pointerdown', e => {
+    if (!setW || e.pointerType !== 'mouse' || e.button !== 0) return;
     drag = { x: e.clientX, pos, lx: e.clientX, lt: performance.now(), v: 0 };
     dragged = false;
     fling = 0;
@@ -1498,7 +1559,7 @@ carousel.addEventListener('error', e => {
     if (!drag) return;
     const dx = e.clientX - drag.x;
     if (!dragged && Math.abs(dx) < 6) return;
-    if (!dragged) { dragged = true; carousel.classList.add('dragging'); }
+    if (!dragged) { dragged = true; track.classList.add('dragging'); }
     const now = performance.now();
     drag.v = (e.clientX - drag.lx) / Math.max((now - drag.lt) / 1000, 0.008);
     drag.lx = e.clientX;
@@ -1511,43 +1572,47 @@ carousel.addEventListener('error', e => {
     if (!drag) return;
     if (dragged && performance.now() - drag.lt < 90) fling = Math.max(-3000, Math.min(3000, drag.v));
     drag = null;
-    carousel.classList.remove('dragging');
+    track.classList.remove('dragging');
     hold = performance.now() + 1800;
   });
-  carousel.addEventListener('click', e => {
+  track.addEventListener('click', e => {
     if (!dragged) return;
     e.preventDefault();
     e.stopPropagation();
     dragged = false;
   }, true);
-  carousel.addEventListener('dragstart', e => e.preventDefault());
+  track.addEventListener('dragstart', e => e.preventDefault());
 
-  carousel.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') hovering = true; });
-  carousel.addEventListener('pointerleave', e => {
+  track.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') hovering = true; });
+  track.addEventListener('pointerleave', e => {
     if (e.pointerType !== 'mouse') return;
     hovering = false;
     hold = Math.max(hold, performance.now() + 300);
   });
-  carousel.addEventListener('touchstart', () => {
+  track.addEventListener('touchstart', () => {
+    if (!setW) return;
     touching = true;
+    dragged = false;
     fling = 0;
     glide = null;
   }, { passive: true });
   const release = () => { touching = false; hold = performance.now() + 2200; };
-  carousel.addEventListener('touchend', release, { passive: true });
-  carousel.addEventListener('touchcancel', release, { passive: true });
+  track.addEventListener('touchend', release, { passive: true });
+  track.addEventListener('touchcancel', release, { passive: true });
 
   const glideBy = dir => {
+    if (!setW) return;
     glide = { from: pos, to: (glide ? glide.to : pos) + dir * step(), t0: performance.now() };
   };
-  document.getElementById('work-prev').addEventListener('click', () => glideBy(-1));
-  document.getElementById('work-next').addEventListener('click', () => glideBy(1));
-
-  new IntersectionObserver(([entry]) => { inView = entry.isIntersecting; }).observe(carousel);
-  new ResizeObserver(measure).observe(carousel);
+  new IntersectionObserver(([entry]) => { inView = entry.isIntersecting; }).observe(track);
+  new ResizeObserver(measure).observe(track);
   measure();
-  requestAnimationFrame(tick);
-})();
+  return { glideBy, measure };
+}
+
+const workCarousel = loopCarousel(carousel, cards[0]);
+document.getElementById('work-prev').addEventListener('click', () => workCarousel.glideBy(-1));
+document.getElementById('work-next').addEventListener('click', () => workCarousel.glideBy(1));
 
 const modal = document.getElementById('modal');
 const iframe = document.getElementById('modal-iframe');
