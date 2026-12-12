@@ -192,12 +192,6 @@ html.menu-open .mnav a:nth-child(6) { transition-delay: 0.2s; }
   display: flex; justify-content: space-between; gap: 16px;
   padding: 18px 0; border-bottom: 1px solid var(--line); color: var(--muted);
 }
-.avail { display: flex; align-items: center; gap: 10px; color: var(--text); }
-.avail i { width: 7px; height: 7px; border-radius: 50%; background: var(--acc); animation: ping 2s infinite; }
-@keyframes ping {
-  0% { box-shadow: 0 0 0 0 rgba(0,255,136,0.6); }
-  80%, 100% { box-shadow: 0 0 0 10px rgba(0,255,136,0); }
-}
 .hero-grid {
   flex: 1; display: grid; align-items: center; gap: 24px;
   grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
@@ -296,7 +290,7 @@ html.menu-open .mnav a:nth-child(6) { transition-delay: 0.2s; }
 .game-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; perspective: 1200px; }
 .game-wrap { display: flex; }
 @media (min-width: 1101px) { .game-grid.four { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-.sec.featured { padding-bottom: 0; }
+.sec.featured { padding-top: 0; }
 .game {
   flex: 1; display: flex; flex-direction: column; overflow: hidden;
   border: 1px solid var(--line); border-radius: 20px; background: var(--bg2);
@@ -691,7 +685,7 @@ html.choose .chooser-note { animation: rise 1s var(--ease) 0.45s backwards; }
   .chooser { background: rgba(4,5,6,0.88); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .mq-track, .hud-hint svg, .avail i { animation: none; }
+  .mq-track, .hud-hint svg { animation: none; }
   html.choose .chooser, html.choose .chooser * { animation: none; }
 }
 </style>
@@ -773,7 +767,7 @@ html.choose .chooser-note { animation: rise 1s var(--ease) 0.45s backwards; }
   </a>
   <ul class="nav-links mono">
     <li><a class="roll" href="#about"><span data-t="About">About</span></a></li>
-    <li><a class="roll" href="#featured"><span data-t="Games">Games</span></a></li>
+    <li><a class="roll" href="#games"><span data-t="Games">Games</span></a></li>
     <li><a class="roll" href="#work"><span data-t="Work">Work</span></a></li>
     <li><a class="roll" href="#code"><span data-t="Code">Code</span></a></li>
     <li><a class="roll" href="#process"><span data-t="Process">Process</span></a></li>
@@ -791,7 +785,7 @@ html.choose .chooser-note { animation: rise 1s var(--ease) 0.45s backwards; }
 </nav>
 <div class="mnav" id="mnav" aria-hidden="true">
   <a href="#about">About</a>
-  <a href="#featured">Games</a>
+  <a href="#games">Games</a>
   <a href="#work">Work</a>
   <a href="#code">Code</a>
   <a href="#process">Process</a>
@@ -803,7 +797,6 @@ html.choose .chooser-note { animation: rise 1s var(--ease) 0.45s backwards; }
   <div class="hero-meta mono">
     <span>( Roblox / Luau engineer )</span>
     <span class="hide-sm">65+ commissions · 100% delivered</span>
-    <span class="avail"><i></i>Open for commissions</span>
   </div>
   <div class="hero-grid">
     <div class="hero-copy">
@@ -882,54 +875,8 @@ html.choose .chooser-note { animation: rise 1s var(--ease) 0.45s backwards; }
   </div>
 </section>
 
-<section class="sec games featured" id="featured">
-  <div class="sec-head mono"><span class="n">( 02 )</span><span class="t">Featured games</span></div>
-  <div class="title-row">
-    <h2 class="h2 disp"><span class="line"><span>My own</span></span><span class="line"><span class="acc serif">simulators.</span></span></h2>
-    <p class="title-side" data-reveal>Games I built and run myself, from the first script to the live updates. <b>67K+ visits</b> across my own titles.</p>
-  </div>
-  <div class="game-grid four">
-    <div class="game-wrap" data-reveal><a class="game tilt" data-cursor="Play" href="https://www.roblox.com/games/76767132470862/Clean-The-Sweets" target="_blank" rel="noopener">
-      <div class="game-media"><img src="assets/games/clean-the-sweets.jpg" alt="Clean The Sweets!" loading="lazy"/><span class="chip mono">Cleaning sim</span></div>
-      <div class="game-body">
-        <div class="game-top mono"><span>Solo project</span><span>Developer</span></div>
-        <h3 class="game-name disp">Clean The Sweets!</h3>
-        <div class="game-stats"><div><b>New</b><small class="mono">Release</small></div><div><b>2</b><small class="mono">Maps</small></div></div>
-        <span class="game-cta mono">Play on Roblox ↗</span>
-      </div>
-    </a></div>
-    <div class="game-wrap" data-reveal><a class="game tilt" data-cursor="Play" href="https://www.roblox.com/games/78993028009813/1-Speed-Kart-Escape" target="_blank" rel="noopener">
-      <div class="game-media"><img src="assets/games/speed-kart-escape.jpg" alt="+1 Speed Kart Escape" loading="lazy"/><span class="chip mono">Simulator</span></div>
-      <div class="game-body">
-        <div class="game-top mono"><span>SloppyGames</span><span>Developer</span></div>
-        <h3 class="game-name disp">+1 Speed Kart Escape</h3>
-        <div class="game-stats"><div><b>11K<span>+</span></b><small class="mono">Visits</small></div><div><b>92<span>%</span></b><small class="mono">Liked</small></div></div>
-        <span class="game-cta mono">Play on Roblox ↗</span>
-      </div>
-    </a></div>
-    <div class="game-wrap" data-reveal><a class="game tilt" data-cursor="Play" href="https://www.roblox.com/games/103406465376786/1-Drill-Per-Click" target="_blank" rel="noopener">
-      <div class="game-media"><img src="assets/games/drill-per-click.jpg" alt="+1 Drill Per Click" loading="lazy"/><span class="chip mono">Incremental</span></div>
-      <div class="game-body">
-        <div class="game-top mono"><span>SloppyGames</span><span>Developer</span></div>
-        <h3 class="game-name disp">+1 Drill Per Click</h3>
-        <div class="game-stats"><div><b>54K<span>+</span></b><small class="mono">Visits</small></div><div><b>430<span>+</span></b><small class="mono">Favorites</small></div></div>
-        <span class="game-cta mono">Play on Roblox ↗</span>
-      </div>
-    </a></div>
-    <div class="game-wrap" data-reveal><a class="game tilt" data-cursor="Play" href="https://www.roblox.com/games/114693591816941/Lucky-Brainrot-RNG" target="_blank" rel="noopener">
-      <div class="game-media"><img src="assets/games/lucky-brainrot-rng.jpg" alt="Lucky Brainrot RNG" loading="lazy"/><span class="chip mono">RNG</span></div>
-      <div class="game-body">
-        <div class="game-top mono"><span>SloppyGames</span><span>Developer</span></div>
-        <h3 class="game-name disp">Lucky Brainrot RNG</h3>
-        <div class="game-stats"><div><b>1.5K<span>+</span></b><small class="mono">Visits</small></div><div><b>92<span>%</span></b><small class="mono">Liked</small></div></div>
-        <span class="game-cta mono">Play on Roblox ↗</span>
-      </div>
-    </a></div>
-  </div>
-</section>
-
 <section class="sec games" id="games">
-  <div class="sec-head mono"><span class="n">( 03 )</span><span class="t">Live games</span></div>
+  <div class="sec-head mono"><span class="n">( 02 )</span><span class="t">Live games</span></div>
   <div class="title-row">
     <h2 class="h2 disp"><span class="line"><span>Contributor</span></span><span class="line"><span class="acc serif">in.</span></span></h2>
     <p class="title-side" data-reveal>Live Roblox games I've written code for alongside their teams. <b>58M+ combined visits</b> and counting.</p>
@@ -1030,6 +977,52 @@ html.choose .chooser-note { animation: rise 1s var(--ease) 0.45s backwards; }
     </div>
   </div>
 </dialog>
+
+<section class="sec games featured" id="featured">
+  <div class="sec-head mono"><span class="n">( 03 )</span><span class="t">Featured games</span></div>
+  <div class="title-row">
+    <h2 class="h2 disp"><span class="line"><span>My own</span></span><span class="line"><span class="acc serif">simulators.</span></span></h2>
+    <p class="title-side" data-reveal>Games I built and run myself, from the first script to the live updates. <b>67K+ visits</b> across my own titles.</p>
+  </div>
+  <div class="game-grid four">
+    <div class="game-wrap" data-reveal><a class="game tilt" data-cursor="Play" href="https://www.roblox.com/games/76767132470862/Clean-The-Sweets" target="_blank" rel="noopener">
+      <div class="game-media"><img src="assets/games/clean-the-sweets.jpg" alt="Clean The Sweets!" loading="lazy"/><span class="chip mono">Cleaning sim</span></div>
+      <div class="game-body">
+        <div class="game-top mono"><span>Solo project</span><span>Developer</span></div>
+        <h3 class="game-name disp">Clean The Sweets!</h3>
+        <div class="game-stats"><div><b>New</b><small class="mono">Release</small></div><div><b>2</b><small class="mono">Maps</small></div></div>
+        <span class="game-cta mono">Play on Roblox ↗</span>
+      </div>
+    </a></div>
+    <div class="game-wrap" data-reveal><a class="game tilt" data-cursor="Play" href="https://www.roblox.com/games/78993028009813/1-Speed-Kart-Escape" target="_blank" rel="noopener">
+      <div class="game-media"><img src="assets/games/speed-kart-escape.jpg" alt="+1 Speed Kart Escape" loading="lazy"/><span class="chip mono">Simulator</span></div>
+      <div class="game-body">
+        <div class="game-top mono"><span>SloppyGames</span><span>Developer</span></div>
+        <h3 class="game-name disp">+1 Speed Kart Escape</h3>
+        <div class="game-stats"><div><b>11K<span>+</span></b><small class="mono">Visits</small></div><div><b>92<span>%</span></b><small class="mono">Liked</small></div></div>
+        <span class="game-cta mono">Play on Roblox ↗</span>
+      </div>
+    </a></div>
+    <div class="game-wrap" data-reveal><a class="game tilt" data-cursor="Play" href="https://www.roblox.com/games/103406465376786/1-Drill-Per-Click" target="_blank" rel="noopener">
+      <div class="game-media"><img src="assets/games/drill-per-click.jpg" alt="+1 Drill Per Click" loading="lazy"/><span class="chip mono">Incremental</span></div>
+      <div class="game-body">
+        <div class="game-top mono"><span>SloppyGames</span><span>Developer</span></div>
+        <h3 class="game-name disp">+1 Drill Per Click</h3>
+        <div class="game-stats"><div><b>54K<span>+</span></b><small class="mono">Visits</small></div><div><b>430<span>+</span></b><small class="mono">Favorites</small></div></div>
+        <span class="game-cta mono">Play on Roblox ↗</span>
+      </div>
+    </a></div>
+    <div class="game-wrap" data-reveal><a class="game tilt" data-cursor="Play" href="https://www.roblox.com/games/114693591816941/Lucky-Brainrot-RNG" target="_blank" rel="noopener">
+      <div class="game-media"><img src="assets/games/lucky-brainrot-rng.jpg" alt="Lucky Brainrot RNG" loading="lazy"/><span class="chip mono">RNG</span></div>
+      <div class="game-body">
+        <div class="game-top mono"><span>SloppyGames</span><span>Developer</span></div>
+        <h3 class="game-name disp">Lucky Brainrot RNG</h3>
+        <div class="game-stats"><div><b>1.5K<span>+</span></b><small class="mono">Visits</small></div><div><b>92<span>%</span></b><small class="mono">Liked</small></div></div>
+        <span class="game-cta mono">Play on Roblox ↗</span>
+      </div>
+    </a></div>
+  </div>
+</section>
 
 <section class="sec work" id="work">
   <div class="title-row">
