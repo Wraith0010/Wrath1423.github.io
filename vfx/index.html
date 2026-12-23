@@ -930,7 +930,8 @@ const CLIPS = [
   { file: 'dirt-trail', tag: 'Ground trail', title: 'Miner Dirt Trail' }
 ];
 const TOP = 3;
-const clipPath = (c, ext) => `../assets/vfx/clips/${c.file}${ext}`;
+const videoHost = location.hostname.endsWith('.pages.dev') ? 'https://wraith0010.github.io/Wrath1423.github.io/' : '../';
+const clipPath = (c, ext) => `${ext.endsWith('.mp4') ? videoHost : '../'}assets/vfx/clips/${c.file}${ext}`;
 const pad = n => String(n).padStart(2, '0');
 const arrow = '<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 11L11 3M4 3h7v7"/></svg>';
 const playIcon = '<svg viewBox="0 0 10 12" fill="currentColor"><path d="M1 0l9 6-9 6z"/></svg>';
